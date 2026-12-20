@@ -21,3 +21,7 @@ The app reads the previous localStorage keys `my_accounts_phase2_v2` and `my_acc
 
 ## Limitations
 This is an early offline prototype, not production-ready statutory accounting. GST calculations/returns, IRN/e-Invoice registration, e-way bills, payment allocation/receipts, double-entry posting of item invoices, audit logs, encryption, access controls and multi-iPhone synchronization are not implemented. Data is stored locally in the browser on this iPhone. Export backups regularly. Official IRN generation requires internet access to an authorized IRP.
+
+
+## Invoice party entry update
+The invoice form now supports typing a party name/mobile and choosing an existing party from browser suggestions. A new party can be entered directly on the invoice form with a mobile number; it is saved automatically when the invoice is saved. Separate Party-page saving is not required for this invoice workflow.
