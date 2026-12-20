@@ -1,9 +1,1 @@
-{
-  "name": "MY ACCOUNTS",
-  "short_name": "MY ACCOUNTS",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#f3f5f8",
-  "theme_color": "#10233f",
-  "icons": []
-}
+{"name":"MY ACCOUNTS","short_name":"MY ACCOUNTS","start_url":"./","display":"standalone","background_color":"#f3f5f8","theme_color":"#10243a"}

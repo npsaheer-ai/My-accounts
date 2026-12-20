@@ -1,116 +1,13 @@
 <!doctype html>
-<html lang="ml">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#10233f">
-  <meta name="description" content="MY ACCOUNTS offline mobile accounting prototype">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css">
-  <title>MY ACCOUNTS</title>
-</head>
-<body>
-<header class="topbar">
-  <div><div class="brand">MY ACCOUNTS</div><div class="sub">OFFLINE MOBILE ACCOUNTING</div></div>
-  <span id="status" class="status">Offline ready</span>
-</header>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10243a"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css"><title>MY ACCOUNTS</title></head>
+<body><header><div><small>BUSINESS ACCOUNTING</small><h1>MY ACCOUNTS</h1></div><button id="businessBtn" class="ghost">Business ▾</button></header>
+<nav class="tabs"><button class="tab active" data-view="dashboard">Dashboard</button><button class="tab" data-view="invoice">New Invoice</button><button class="tab" data-view="parties">Parties</button><button class="tab" data-view="items">Items</button><button class="tab" data-view="search">Search</button><button class="tab" data-view="reports">Reports</button><button class="tab" data-view="backup">Backup</button></nav>
 <main>
-  <section class="businessbar">
-    <label for="businessSelect">Business</label>
-    <select id="businessSelect"></select>
-    <button id="addBusinessBtn" class="small">+ Add</button>
-  </section>
-
-  <section id="dashboard" class="screen active">
-    <h1>Dashboard</h1>
-    <div class="cards">
-      <article class="metric"><span>Sales</span><strong id="salesTotal">₹0.00</strong></article>
-      <article class="metric"><span>Purchases</span><strong id="purchaseTotal">₹0.00</strong></article>
-      <article class="metric"><span>Receipts</span><strong id="receiptTotal">₹0.00</strong></article>
-      <article class="metric"><span>Payments</span><strong id="paymentTotal">₹0.00</strong></article>
-    </div>
-    <div class="panel">
-      <h2>Quick actions</h2>
-      <div class="quick">
-        <button data-go="entry">New Entry</button>
-        <button data-go="parties">Customers / Suppliers</button>
-        <button data-go="reports">Reports</button>
-        <button data-go="backup">Backup</button>
-      </div>
-    </div>
-    <div class="panel"><h2>Recent transactions</h2><div id="recentList" class="empty">No transactions yet.</div></div>
-  </section>
-
-  <section id="entry" class="screen">
-    <h1>New Entry</h1>
-    <form id="entryForm" class="panel">
-      <label>Entry type
-        <select id="entryType">
-          <option value="sale">Sales</option><option value="purchase">Purchase</option>
-          <option value="receipt">Receipt</option><option value="payment">Payment</option>
-        </select>
-      </label>
-      <label>Date <input id="entryDate" type="date" required></label>
-      <label>Customer / Supplier / Party <input id="partyName" maxlength="100" placeholder="Party name" required></label>
-      <label>Reference / Invoice No. <input id="reference" maxlength="50" placeholder="Optional"></label>
-      <label>Amount (₹) <input id="amount" type="number" min="0.01" step="0.01" required inputmode="decimal"></label>
-      <label>Notes <textarea id="notes" rows="2" maxlength="300" placeholder="Optional notes"></textarea></label>
-      <button class="primary" type="submit">Save Entry</button>
-      <p class="hint">Prototype note: this first version records basic entries locally on this iPhone. It is not yet a complete double-entry accounting or GST filing system.</p>
-    </form>
-  </section>
-
-  <section id="parties" class="screen">
-    <h1>Customers & Suppliers</h1>
-    <form id="partyForm" class="panel">
-      <label>Party name <input id="newPartyName" required maxlength="100"></label>
-      <label>Type <select id="newPartyType"><option>Customer</option><option>Supplier</option><option>Both</option></select></label>
-      <label>Phone (optional) <input id="newPartyPhone" type="tel" maxlength="20"></label>
-      <button class="primary" type="submit">Add Party</button>
-    </form>
-    <div id="partyList" class="panel empty">No parties added.</div>
-  </section>
-
-  <section id="reports" class="screen">
-    <h1>Reports</h1>
-    <div class="cards">
-      <article class="metric"><span>Sales total</span><strong id="rSales">₹0.00</strong></article>
-      <article class="metric"><span>Purchase total</span><strong id="rPurchase">₹0.00</strong></article>
-      <article class="metric"><span>Net (Sales − Purchase)</span><strong id="rNet">₹0.00</strong></article>
-    </div>
-    <div class="panel"><h2>Transaction register</h2><div id="reportList" class="empty">No transactions yet.</div></div>
-    <p class="hint">These are simple totals, not audited Profit & Loss or Balance Sheet statements.</p>
-  </section>
-
-  <section id="backup" class="screen">
-    <h1>Backup & Restore</h1>
-    <div class="panel">
-      <p>Export this business's local data to a JSON backup file. Keep a copy somewhere safe.</p>
-      <button id="exportBtn" class="primary">Export Backup</button>
-      <label class="filelabel">Restore from backup <input id="restoreFile" type="file" accept="application/json,.json"></label>
-      <p class="hint">Restoring replaces the data currently stored in this app. Export a backup first.</p>
-    </div>
-    <div class="panel">
-      <h2>Important</h2>
-      <p class="hint">Browser storage can be cleared by iOS or by deleting website data. Export backups regularly. Do not use this prototype as the sole record for statutory accounts, GST returns, or tax filing.</p>
-    </div>
-  </section>
-</main>
-<nav class="bottomnav">
-  <button class="nav active" data-go="dashboard">Home</button>
-  <button class="nav" data-go="entry">Entry</button>
-  <button class="nav" data-go="parties">Parties</button>
-  <button class="nav" data-go="reports">Reports</button>
-  <button class="nav" data-go="backup">Backup</button>
-</nav>
-<dialog id="businessDialog">
-  <form method="dialog" id="businessForm">
-    <h2>Add business</h2>
-    <label>Business name <input id="businessName" required maxlength="100"></label>
-    <label>GSTIN (optional) <input id="gstin" maxlength="15" autocapitalize="characters"></label>
-    <div class="dialogactions"><button value="cancel">Cancel</button><button id="saveBusiness" value="default" class="primary">Save</button></div>
-  </form>
-</dialog>
-<script src="app.js"></script>
-</body>
-</html>
+<section id="dashboard" class="view active"><div class="welcome"><h2 id="bizTitle">Dashboard</h2><p>English interface · Offline-first · Data stored on this iPhone</p></div><div class="tiles"><article><span>Sales Invoices</span><strong id="salesTotal">₹0.00</strong></article><article><span>Purchase Invoices</span><strong id="purchaseTotal">₹0.00</strong></article><article><span>Customers</span><strong id="customerCount">0</strong></article><article><span>Items</span><strong id="itemCount">0</strong></article></div><div class="panel"><h3>Recent Invoices</h3><div id="recentInvoices"></div></div><div class="notice">Prototype notice: GST return filing, IRN/e-Invoice registration, audit trail, user permissions and multi-device sync are not yet implemented. Official IRN generation requires internet access to an authorized IRP.</div></section>
+<section id="invoice" class="view"><div class="panel"><h2>Create Invoice</h2><div class="two"><label>Invoice Type<select id="invType"><option>Sales</option><option>Purchase</option></select></label><label>Invoice Date<input id="invDate" type="date"></label></div><label>Invoice Number<input id="invNumber" placeholder="e.g. INV-001"></label><label>Customer / Supplier<select id="invParty"></select></label><div class="two"><label>New Party Name<input id="quickPartyName" placeholder="Name (optional)"></label><label>Mobile Number<input id="quickPartyMobile" inputmode="tel" placeholder="Mobile number"></label></div><div class="line-title"><b>Invoice Items</b><button id="addLine" class="small">+ Add Item</button></div><div id="invoiceLines"></div><div class="totals"><span>Invoice Total</span><strong id="invoiceTotal">₹0.00</strong></div><label>Notes<input id="invNotes" placeholder="Optional notes"></label><button id="saveInvoice" class="primary wide">Save Invoice</button><p id="invoiceMsg" class="message"></p></div></section>
+<section id="parties" class="view"><div class="panel"><h2>Add Customer / Supplier</h2><label>Party Name<input id="partyName" placeholder="Full name / Business name"></label><div class="two"><label>Mobile Number<input id="partyMobile" inputmode="tel" placeholder="Mobile number"></label><label>Party Type<select id="partyType"><option>Customer</option><option>Supplier</option><option>Both</option></select></label></div><label>Address<textarea id="partyAddress" rows="2" placeholder="Full address"></textarea></label><label>GSTIN<input id="partyGstin" placeholder="GSTIN (optional)"></label><button id="saveParty" class="primary">Save Party</button><div id="partyList" class="record-list"></div></div></section>
+<section id="items" class="view"><div class="panel"><h2>Add Item</h2><div class="two"><label>Item Name<input id="itemName" placeholder="Product name"></label><label>Item Code / SKU<input id="itemCode" placeholder="SKU"></label></div><div class="two"><label>Unit<select id="itemUnit"><option>Nos</option><option>Kg</option><option>Gram</option><option> Litre</option><option>Box</option><option>Packet</option><option>Meter</option></select></label><label>Opening Stock<input id="itemStock" type="number" step="0.001" value="0"></label></div><div class="two"><label>Purchase Rate (₹)<input id="itemPurchaseRate" type="number" step="0.01" value="0"></label><label>Sales Rate (₹)<input id="itemSalesRate" type="number" step="0.01" value="0"></label></div><button id="saveItem" class="primary">Save Item</button><div id="itemList" class="record-list"></div></div></section>
+<section id="search" class="view"><div class="panel"><h2>Global Search</h2><label>Search by Party Name / Mobile Number<input id="partySearch" placeholder="Enter name or mobile number"></label><div id="partyResults"></div><hr><label>Search by Item Name / Item Code<input id="itemSearch" placeholder="Enter item name or SKU"></label><div id="itemResults"></div><hr><label>Search by Invoice Number<input id="invoiceSearch" placeholder="Enter invoice number"></label><div id="invoiceResults"></div></div></section>
+<section id="reports" class="view"><div class="panel"><h2>Sales & Purchase Summary</h2><div id="summaryReport"></div></div><div class="panel"><h2>Party Balances</h2><div id="partyBalances"></div></div><div class="panel"><h2>Item Stock & Movement</h2><div id="stockReport"></div></div></section>
+<section id="backup" class="view"><div class="panel"><h2>Backup & Restore</h2><p>Export a JSON backup regularly and store it safely.</p><button id="exportBtn" class="primary wide">Download Backup</button><label class="file-label">Restore Backup JSON<input id="importFile" type="file" accept="application/json,.json"></label><p id="backupMsg" class="message"></p></div><div class="panel"><h3>Business Management</h3><label>New Business Name<input id="newBusiness" placeholder="Business name"></label><button id="addBusiness" class="primary">Add Business</button></div></section>
+</main><footer>MY ACCOUNTS · Version 3.0 · Offline prototype</footer><script src="app.js"></script></body></html>

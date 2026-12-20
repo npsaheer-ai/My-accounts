@@ -1,20 +1,23 @@
-# MY ACCOUNTS – Mobile Phase 1 Prototype
+# MY ACCOUNTS Version 3.0
 
-This is a free, offline-capable single-iPhone prototype.
+English-only interface. Includes party master, item master, item-wise Sales/Purchase invoices, and global search by party name/mobile, item name/SKU, and invoice number. Search results show invoice history and basic item movement/stock.
 
-## What works
-- Multiple business profiles on one device
-- Basic sales, purchase, receipt and payment entries
-- Basic customer/supplier list
-- Simple sales/purchase totals
-- JSON export and restore
-- PWA service worker cache
+## Update safely
+1. Export a backup from your existing app before replacing files.
+2. Replace the website files in your GitHub Pages repository with all files in this ZIP.
+3. Open the Pages URL in Safari and refresh. If an old version remains cached, close the tab and reopen it.
+4. Immediately export a fresh backup after the first launch and verify the parties carried forward.
 
-## Important limitations
-- This is NOT production-ready accounting software.
-- It does not implement double-entry bookkeeping, trial balance, audited P&L, balance sheet, GST return validation, e-invoice IRN generation, QR validation, multi-user access, peer-to-peer sync, or encryption.
-- Data is stored in browser localStorage on this device. Clearing Safari website data can erase it. Export backups regularly.
-- Do not use it as the sole statutory accounting or GST record.
+## Migration
+The app reads the previous localStorage keys `my_accounts_phase2_v2` and `my_accounts_phase1_v1` once when no Version 3 data exists. Existing party records are carried forward. Old voucher/entry data is preserved in legacy fields but is not converted into invoices because item and party linkage may be unavailable. Keep the previous backup until you verify everything.
 
-## Run
-Serve these files from a local HTTPS-capable or localhost development server for service worker support. To install on iPhone, host it from a secure HTTPS origin, open in Safari, use Share > Add to Home Screen. A static file opened directly may not enable offline PWA installation.
+## Test workflow
+- Add a Customer with a name and mobile number.
+- Add an item with SKU and rates.
+- Create a Sales invoice with one or more item lines.
+- Search by the customer's name or mobile number; the invoice should appear.
+- Search by item name or SKU; purchased/sold quantity and linked invoices should appear.
+- Search by invoice number; the matching invoice should appear.
+
+## Limitations
+This is an early offline prototype, not production-ready statutory accounting. GST calculations/returns, IRN/e-Invoice registration, e-way bills, payment allocation/receipts, double-entry posting of item invoices, audit logs, encryption, access controls and multi-iPhone synchronization are not implemented. Data is stored locally in the browser on this iPhone. Export backups regularly. Official IRN generation requires internet access to an authorized IRP.
