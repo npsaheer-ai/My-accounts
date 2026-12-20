@@ -25,7 +25,38 @@ function render(){let b=biz();$("bizTitle").textContent=b.name;$("customerCount"
 function invCard(inv){let p=biz().parties.find(x=>x.id===inv.partyId);return `<div class="record"><div class="record-head"><b>${esc(inv.number)} · ${esc(inv.type)}</b><strong>${money(inv.total)}</strong></div><div class="muted">${esc(inv.date)} · ${esc(p?.name||"Unknown party")} · ${esc(p?.mobile||"")}</div><div>${inv.lines.map(l=>`${esc(biz().items.find(i=>i.id===l.itemId)?.name||"Unknown item")} × ${l.qty}`).join(" · ")}</div></div>`}
 function saveParty(){let name=$("partyName").value.trim();if(!name){alert("Enter a party name.");return}biz().parties.push({id:uid(),name,mobile:$("partyMobile").value.trim(),type:$("partyType").value,address:$("partyAddress").value.trim(),gstin:$("partyGstin").value.trim()});["partyName","partyMobile","partyAddress","partyGstin"].forEach(id=>$(id).value="");save();render()}
 function saveItem(){let name=$("itemName").value.trim();if(!name){alert("Enter an item name.");return}if(biz().items.some(i=>i.name.toLowerCase()===name.toLowerCase())){alert("Item already exists.");return}biz().items.push({id:uid(),name,code:$("itemCode").value.trim(),unit:$("itemUnit").value,openingStock:Number($("itemStock").value)||0,purchaseRate:Number($("itemPurchaseRate").value)||0,salesRate:Number($("itemSalesRate").value)||0});["itemName","itemCode"].forEach(id=>$(id).value="");save();render()}
-function saveInvoice(){let b=biz(),typed=$("invPartySearch").value.trim(),party=findPartyFromInput(),partyId=party?.id||"";let lines=linesUI().map(el=>({itemId:el.querySelector(".ln-item").value,qty:Number(el.querySelector(".ln-qty").value),rate:Number(el.querySelector(".ln-rate").value),amount:Number(el.querySelector(".ln-amount").value)}));if(!partyId&&typed){let newName=typed.split(" — ")[0].trim(),mobile=$("quickPartyMobile").value.trim();if(!newName){$("invoiceMsg").textContent="Enter a party name.";return}if(!mobile){$("invoiceMsg").textContent="Enter the mobile number for a new party.";return}let p={id:uid(),name:newName,mobile,type:$("quickPartyType").value,address:"",gstin:""};b.parties.push(p);partyId=p.id}if(!partyId){$("invoiceMsg").textContent="Select an existing party or enter a new name and mobile number.";return}if(!lines.length||lines.some(l=>!l.itemId||l.qty<=0||l.rate<0)){ $("invoiceMsg").textContent="Add at least one valid item line.";return}let number=$("invNumber").value.trim()||`${$("invType").value==="Sales"?"SI":"PI"}-${String(b.invoices.length+1).padStart(4,"0")}`;if(b.invoices.some(x=>x.number.toLowerCase()===number.toLowerCase())){$("invoiceMsg").textContent="Invoice number already exists.";return}let total=lines.reduce((s,l)=>s+l.amount,0);b.invoices.push({id:uid(),type:$("invType").value,number,date:$("invDate").value||today(),partyId,lines,total,notes:$("invNotes").value.trim(),createdAt:new Date().toISOString()});$("invoiceMsg").textContent="Invoice saved successfully."; $("invNumber").value="";$("invPartySearch").value="";$("quickPartyMobile").value="";$("invNotes").value="";$("invoiceLines").innerHTML="";addLine();save();render()}
+function saveInvoice(){
+ let b=biz(),typed=$("invPartySearch").value.trim(),party=findPartyFromInput(),partyId=party?.id||"";
+ let lines=linesUI().map(el=>({itemId:el.querySelector(".ln-item").value,qty:Number(el.querySelector(".ln-qty").value),rate:Number(el.querySelector(".ln-rate").value),amount:Number(el.querySelector(".ln-amount").value)}));
+ const msg=$("invoiceMsg");
+ try{
+  if(!partyId&&typed){
+   let newName=typed.split(" — ")[0].trim(),mobile=$("quickPartyMobile").value.trim();
+   if(!newName){msg.textContent="Please enter a customer / supplier name.";alert(msg.textContent);return}
+   if(!mobile){msg.textContent="Please enter a mobile number for the new party.";alert(msg.textContent);return}
+   let p={id:uid(),name:newName,mobile,type:$("quickPartyType").value,address:"",gstin:""};
+   b.parties.push(p);partyId=p.id;
+  }
+  if(!partyId){msg.textContent="Please select an existing party or enter a new name and mobile number.";alert(msg.textContent);return}
+  if(!lines.length||lines.some(l=>!l.itemId||!Number.isFinite(l.qty)||l.qty<=0||!Number.isFinite(l.rate)||l.rate<0)){
+   msg.textContent="Please add at least one valid invoice item, quantity and rate.";alert(msg.textContent);return;
+  }
+  let number=$("invNumber").value.trim()||`${$("invType").value==="Sales"?"SI":"PI"}-${String(b.invoices.length+1).padStart(4,"0")}`;
+  if(b.invoices.some(x=>x.number.toLowerCase()===number.toLowerCase())){msg.textContent="This invoice number already exists. Enter a different number.";alert(msg.textContent);return}
+  let total=lines.reduce((s,l)=>s+l.amount,0);
+  let invoice={id:uid(),type:$("invType").value,number,date:$("invDate").value||today(),partyId,lines,total,notes:$("invNotes").value.trim(),createdAt:new Date().toISOString()};
+  b.invoices.push(invoice);
+  save();
+  msg.textContent=`Invoice ${number} saved successfully. Total: ${money(total)}.`;
+  alert(`Invoice Saved Successfully!\n\nInvoice No: ${number}\nParty: ${b.parties.find(p=>p.id===partyId)?.name||""}\nTotal: ${money(total)}`);
+  $("invNumber").value="";$("invPartySearch").value="";$("quickPartyMobile").value="";$("invNotes").value="";
+  $("invoiceLines").innerHTML="";addLine();render();
+ }catch(err){
+  console.error(err);
+  msg.textContent="Save failed. Your data was not confirmed as saved. Please take a screenshot and contact support.";
+  alert(msg.textContent);
+ }
+}
 function runSearch(){let b=biz(),ps=$("partySearch").value.trim().toLowerCase(),is=$("itemSearch").value.trim().toLowerCase(),ns=$("invoiceSearch").value.trim().toLowerCase();
  $("partyResults").innerHTML=ps?b.parties.filter(p=>p.name.toLowerCase().includes(ps)||(p.mobile||"").toLowerCase().includes(ps)).map(p=>{let inv=b.invoices.filter(i=>i.partyId===p.id);return `<div class="result"><h4>${esc(p.name)} · ${esc(p.mobile||"")}</h4><p>${esc(p.type)} · ${esc(p.address||"")} · GSTIN: ${esc(p.gstin||"—")}</p><p><b>${inv.length} invoices</b> · Total sales ${money(inv.filter(i=>i.type==="Sales").reduce((s,i)=>s+i.total,0))} · Total purchases ${money(inv.filter(i=>i.type==="Purchase").reduce((s,i)=>s+i.total,0))}</p>${inv.map(invCard).join("")||'<p>No invoice history.</p>'}</div>`}).join("")||'<p class="muted">No matching party found.</p>':'';
  $("itemResults").innerHTML=is?b.items.filter(i=>i.name.toLowerCase().includes(is)||(i.code||"").toLowerCase().includes(is)).map(i=>{let movements=[];b.invoices.forEach(inv=>inv.lines.filter(l=>l.itemId===i.id).forEach(l=>movements.push({inv,l})));let purchased=movements.filter(x=>x.inv.type==="Purchase").reduce((s,x)=>s+x.l.qty,0),sold=movements.filter(x=>x.inv.type==="Sales").reduce((s,x)=>s+x.l.qty,0),stock=Number(i.openingStock||0)+purchased-sold;return `<div class="result"><h4>${esc(i.name)} · ${esc(i.code||"No SKU")}</h4><p>Opening ${i.openingStock} ${esc(i.unit)} · Purchased ${purchased} · Sold ${sold} · Current stock <b>${stock} ${esc(i.unit)}</b></p>${movements.map(x=>`<p>${esc(x.inv.type)} · ${esc(x.inv.number)} · ${esc(x.inv.date)} · Qty ${x.l.qty} · ${money(x.l.amount)}</p>`).join("")||'<p>No purchase or sales history.</p>'}</div>`}).join("")||'<p class="muted">No matching item found.</p>':'';
